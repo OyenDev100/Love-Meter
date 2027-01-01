@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love Meter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-br from-purple-900 to-indigo-900 min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-bold text-white tracking-tight">Love Meter</h1>
+      <p class="text-purple-200 mt-2">Hitung kecocokanmu dengan pasangan</p>
+    </div>
+
+    <form id="loveForm" class="space-y-6" novalidate>
+      <div>
+        <label for="namaA" class="block text-white/80 text-sm font-medium mb-2">Nama Orang 1</label>
+        <input type="text" id="namaA" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400 transition" placeholder="Contoh: Ichiro">
+      </div>
+      <div>
+        <label for="tglA" class="block text-white/80 text-sm font-medium mb-2">Tanggal Lahir Orang 1</label>
+        <input type="date" id="tglA" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400 transition">
+      </div>
+
+      <div>
+        <label for="namaB" class="block text-white/80 text-sm font-medium mb-2">Nama Orang 2</label>
+        <input type="text" id="namaB" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400 transition" placeholder="Contoh: PAK BOS">
+      </div>
+      <div>
+        <label for="tglB" class="block text-white/80 text-sm font-medium mb-2">Tanggal Lahir Orang 2</label>
+        <input type="date" id="tglB" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400 transition">
+      </div>
+
+      <button type="submit" id="hitungBtn"
+        class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold py-4 rounded-2xl transition-all active:scale-[0.98]">
+        HITUNG SKOR
+      </button>
+    </form>
+
+    <div id="hasil" class="mt-8 hidden">
+      <div class="flex justify-between items-end mb-4">
+        <div class="text-white/80 text-sm">Skor Kamu</div>
+        <div id="skorText" class="text-5xl font-bold text-white tabular-nums">0</div>
+      </div>
+
+      <div class="h-3 bg-white/20 rounded-full overflow-hidden">
+        <div id="meterBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Skor kecocokan" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full" style="width: 0%"></div>
+      </div>
+      <div class="text-center text-xs text-white/60 mt-1">Kecocokanmu dengan pasangan</div>
+
+      <div id="detail" class="mt-8 space-y-6 text-sm"></div>
+
+      <div class="flex gap-3 mt-8">
+        <button id="shareBtn" type="button"
+          class="flex-1 bg-white/10 hover:bg-white/20 text-white py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2">
+          <span>Bagikan ke IG</span>
+        </button>
+        <button id="ctaBtn" type="button"
+          class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white py-3.5 rounded-2xl transition-all">
+          Follow IG
+        </button>
+      </div>
+    </div>
+
+    <div id="error" role="alert" class="mt-6 text-red-300 text-sm min-h-[24px]"></div>
+  </div>
+
+  <script src="zodiac.js"></script>
+  <script src="app.js"></script>
+  <script>
+    var form = document.getElementById('loveForm');
+    var hasilDiv = document.getElementById('hasil');
+    var skorText = document.getElementById('skorText');
+    var meterBar = document.getElementById('meterBar');
+    var detailDiv = document.getElementById('detail');
+    var errorDiv = document.getElementById('error');
+    var shareBtn = document.getElementById('shareBtn');
+    var ctaBtn = document.getElementById('ctaBtn');
+    var hasilTerakhir = null;
+    var animasiId = 0;
+
+    function el(tag, kelas, teks) {
+      var node = document.createElement(tag);
+      if (kelas) node.className = kelas;
+      if (teks !== undefined) node.textContent = teks;
+      return node;
+    }
+
+    function kartuDetail(label, nilai) {
+      var kotak = el('div');
+      kotak.appendChild(el('div', 'text-purple-300 text-xs', label));
+      kotak.appendChild(el('div', 'font-medium text-white', nilai));
+      return kotak;
+    }
+
+    function tampilkanDetail(r) {
+      detailDiv.innerHTML = '';
+      var grid = el('div', 'grid grid-cols-2 gap-4');
+      grid.appendChild(kartuDetail('Zodiak Orang 1', r.zodiakA.nama + ' (' + r.zodiakA.elemen + ')'));
+      grid.appendChild(kartuDetail('Zodiak Orang 2', r.zodiakB.nama + ' (' + r.zodiakB.elemen + ')'));
+      grid.appendChild(kartuDetail('Persen Hash', r.persenHash + '%'));
+      grid.appendChild(kartuDetail('Persen Zodiak/Numerologi', r.persenZodiak + '%'));
+      detailDiv.appendChild(grid);
+    }
+
+    function animasikanSkor(target) {
+      var mulai = performance.now();
+      var durasi = 900;
+      var id = ++animasiId;
+      function langkah(waktu) {
+        if (id !== animasiId) return;
+        var progres = Math.min((waktu - mulai) / durasi, 1);
+        var nilai = Math.round(target * progres);
+        skorText.textContent = nilai;
+        if (progres < 1) requestAnimationFrame(langkah);
+        else skorText.textContent = target;
+      }
+      requestAnimationFrame(langkah);
+    }
+
+    function hariIniLokal() {
+      var d = new Date();
+      var bln = String(d.getMonth() + 1).padStart(2, '0');
+      var tgl = String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + bln + '-' + tgl;
+    }
+
+    var batasMaks = hariIniLokal();
+    document.querySelectorAll('input[type="date"]').forEach(function (input) {
+      input.min = '1901-01-01';
+      input.max = batasMaks;
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      errorDiv.textContent = '';
+      hasilDiv.classList.add('hidden');
+
+      try {
+        var namaA = document.getElementById('namaA').value.trim();
+        var tglA = document.getElementById('tglA').value;
+        var namaB = document.getElementById('namaB').value.trim();
+        var tglB = document.getElementById('tglB').value;
+
+        if (!namaA || !tglA || !namaB || !tglB) {
+          throw new Error('Semua field harus diisi.');
+        }
+
+        var r = window.hitungSkor(namaA, tglA, namaB, tglB);
+        hasilTerakhir = r;
+
+        skorText.textContent = r.skor;
+        var persen = r.skor;
+        meterBar.style.width = persen + '%';
+        meterBar.setAttribute('aria-valuenow', String(persen));
+        skorText.style.color = persen > 70 ? '#34d399' : persen > 40 ? '#fbbf24' : '#f87171';
+
+        tampilkanDetail(r);
+
+        hasilDiv.classList.remove('hidden');
+        animasikanSkor(r.skor);
+      } catch (err) {
+        errorDiv.textContent = err.message;
+      }
+    });
+
+    shareBtn.addEventListener('click', function () {
+      var namaA = document.getElementById('namaA').value.trim();
+      var namaB = document.getElementById('namaB').value.trim();
+      var teks = hasilTerakhir
+        ? 'Skor kecocokan Love Meter: ' + hasilTerakhir.skor + '% untuk ' + namaA + ' dan ' + namaB + '. Cek punyamu di ' + location.href
+        : 'Cek kecocokanmu dengan pasangan di Love Meter: ' + location.href;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Love Meter', text: teks }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(teks).then(function () {
+          errorDiv.textContent = 'Teks hasil disalin, tempel di IG.';
+        }).catch(function () {
+          errorDiv.textContent = teks;
+        });
+      } else {
+        errorDiv.textContent = teks;
+      }
+    });
+
+    ctaBtn.addEventListener('click', function () {
+      window.open('https://www.instagram.com/', '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
