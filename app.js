@@ -82,19 +82,34 @@
     return tgl.trim();
   }
 
-  // Jam lahir opsional, "HH" atau "HH:MM". Balik 0-23, atau null kalau kosong.
-  function parseJam(jam, label) {
-    if (jam === undefined || jam === null || String(jam).trim() === '') return null;
-    var cocok = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(String(jam).trim());
-    if (!cocok) {
-      throw new Error('Format jam lahir ' + label + ' harus HH atau HH:MM.');
-    }
-    var h = Number(cocok[1]);
-    var m = cocok[2] === undefined ? 0 : Number(cocok[2]);
-    if (h > 23 || m > 59) {
-      throw new Error('Jam lahir ' + label + ' tidak valid.');
-    }
-    return h;
+  // Warna kesukaan opsional (nama warna bebas). Balik kunci warna resmi, atau null.
+  var WARNA = {
+    'merah': 'merah', 'oranye': 'oranye', 'orange': 'oranye', 'kuning': 'kuning',
+    'hijau': 'hijau', 'biru': 'biru', 'ungu': 'ungu', 'pink': 'pink',
+    'coklat': 'coklat', 'cokelat': 'coklat', 'hitam': 'hitam', 'putih': 'putih',
+    'abu-abu': 'abu-abu', 'abu abu': 'abu-abu', 'abuabu': 'abu-abu',
+    'grey': 'abu-abu', 'gray': 'abu-abu'
+  };
+  var RODA_WARNA = ['merah', 'oranye', 'kuning', 'hijau', 'biru', 'ungu', 'pink'];
+
+  function parseWarna(warna) {
+    if (warna === undefined || warna === null) return null;
+    var kunci = String(warna).trim().toLowerCase().replace(/\s+/g, ' ');
+    return WARNA[kunci] || null;
+  }
+
+  // Sama 100. Keduanya berwarna: jarak roda 1 = 80, 2 = 65, 3 = 40.
+  // Ada netral (netral + berwarna atau keduanya netral) = 60.
+  function skorWarna(wA, wB) {
+    if (wA === null || wB === null) return null;
+    if (wA === wB) return 100;
+    var i = RODA_WARNA.indexOf(wA);
+    var j = RODA_WARNA.indexOf(wB);
+    if (i < 0 || j < 0) return 60;
+    var d = Math.abs(i - j);
+    if (d > 7 - d) d = 7 - d;
+    var TABEL = [100, 80, 65, 40];
+    return d >= 3 ? 40 : TABEL[d];
   }
 
   function fnv1a(teks) {
@@ -111,20 +126,16 @@
     return fnv1a(bahan) % 101;
   }
 
-  function susunBahan(nA, tA, nB, tB, jamA, jamB) {
-    var a = { nama: nA, tgl: tA, jam: jamA };
-    var b = { nama: nB, tgl: tB, jam: jamB };
+  function susunBahan(nA, tA, nB, tB) {
+    var a = { nama: nA, tgl: tA };
+    var b = { nama: nB, tgl: tB };
     var pasangan;
     if (a.nama < b.nama || (a.nama === b.nama && a.tgl <= b.tgl)) {
       pasangan = [a, b];
     } else {
       pasangan = [b, a];
     }
-    var bahan = pasangan[0].nama + '|' + pasangan[0].tgl;
-    if (pasangan[0].jam !== null) bahan += '|' + pasangan[0].jam;
-    bahan += '|' + pasangan[1].nama + '|' + pasangan[1].tgl;
-    if (pasangan[1].jam !== null) bahan += '|' + pasangan[1].jam;
-    return bahan;
+    return pasangan[0].nama + '|' + pasangan[0].tgl + '|' + pasangan[1].nama + '|' + pasangan[1].tgl;
   }
 
   var NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -165,7 +176,7 @@
   }
 
   // API lama: hitungSkor(namaA, tglA, namaB, tglB) tetap jalan tanpa perubahan.
-  // API baru: hitungSkor(namaA, tglA, namaB, tglB, { jamA, jamB }).
+  // API baru: hitungSkor(namaA, tglA, namaB, tglB, { warnaA, warnaB }).
   function hitungSkor(namaA, tglA, namaB, tglB, tambahan) {
     if (typeof namaA !== 'string' || typeof namaB !== 'string') {
       throw new Error('Nama wajib diisi.');
@@ -187,10 +198,10 @@
     }
 
     var opsi = tambahan || {};
-    var jamA = parseJam(opsi.jamA, 'orang pertama');
-    var jamB = parseJam(opsi.jamB, 'orang kedua');
+    var warnaA = parseWarna(opsi.warnaA);
+    var warnaB = parseWarna(opsi.warnaB);
 
-    var persenHash = skorHash(susunBahan(nA, tA, nB, tB, jamA, jamB));
+    var persenHash = skorHash(susunBahan(nA, tA, nB, tB));
     var persenZodiak = zodiak.skorKecocokanZodiakNumerologi(nA, tA, nB, tB);
     var skor = Math.round(BOBOT_HASH * persenHash + BOBOT_ZODIAK * persenZodiak);
     if (skor < 0) skor = 0;
@@ -220,12 +231,16 @@
       elemenB: zB.elemen,
       zodiakA: zA,
       zodiakB: zB,
+      // Opsional, tidak masuk hash dan tidak mengubah skor.
+      warnaA: warnaA,
+      warnaB: warnaB,
       // Statistik, bukan skor.
       selisihUmur: selisihUmur(infoA, infoB),
       // Skor per komponen 0-100, tampil di detail, tidak masuk rumus skor inti.
       kecocokanShio: skorShio(infoA.shio, infoB.shio),
       kecocokanUnsur: skorUnsur(infoA.unsur, infoB.unsur),
       kecocokanHari: skorHari(infoA.hari, infoB.hari),
+      kecocokanWarna: skorWarna(warnaA, warnaB),
       kecocokanElemen: zodiak.skorKecocokanZodiak(zA, zB),
       kecocokanNumerologi: zodiak.skorNumerologi(infoA.lifePath, infoB.lifePath),
       persenHash: persenHash,
