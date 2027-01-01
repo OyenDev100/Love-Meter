@@ -99,7 +99,6 @@
     return Math.round((z + n) / 2);
   }
 
-  global.window = global.window || global;
   global.window.zodiac = {
     getZodiak: getZodiak,
     skorKecocokanZodiak: skorKecocokanZodiak,
