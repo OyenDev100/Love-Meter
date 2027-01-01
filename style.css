@@ -25,3 +25,25 @@
 html, body {
   overflow-x: hidden;
 }
+
+/* Rapatkan form di layar pendek supaya tombol tetap masuk satu layar */
+@media (max-height: 680px) {
+  body {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  h1 {
+    font-size: 1.5rem !important;
+  }
+  #loveForm > div {
+    margin-top: 0 !important;
+  }
+  #loveForm input, #loveForm select {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+  #loveForm button {
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+  }
+}
