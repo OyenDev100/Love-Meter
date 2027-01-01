@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -8,63 +8,77 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-gradient-to-br from-purple-900 to-indigo-900 min-h-screen flex items-center justify-center p-4">
-  <div class="max-w-md w-full bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8">
-    <div class="text-center mb-8">
+  <div class="max-w-md w-full bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8">
+    <div class="text-center mb-6">
       <h1 class="text-4xl font-bold text-white tracking-tight">Love Meter</h1>
       <p class="text-purple-200 mt-2">Hitung kecocokanmu dengan pasangan</p>
     </div>
 
-    <form id="loveForm" class="space-y-6" novalidate>
+    <form id="loveForm" class="space-y-4" novalidate>
       <div>
-        <label for="namaA" class="block text-white/80 text-sm font-medium mb-2">Nama Orang 1</label>
+        <label for="namaA" class="block text-white/80 text-sm font-medium mb-1">Nama Orang 1</label>
         <input type="text" id="namaA" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400 transition" placeholder="Contoh: Johan">
       </div>
       <div>
-        <label for="tglA" class="block text-white/80 text-sm font-medium mb-2">Tanggal Lahir Orang 1</label>
+        <label for="tglA" class="block text-white/80 text-sm font-medium mb-1">Tanggal Lahir Orang 1</label>
         <input type="date" id="tglA" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400 transition">
       </div>
-
       <div>
-        <label for="namaB" class="block text-white/80 text-sm font-medium mb-2">Nama Orang 2</label>
+        <label for="jamA" class="block text-white/80 text-sm font-medium mb-1">Jam Lahir Orang 1 <span class="text-purple-300 text-xs font-normal">(Opsional)</span></label>
+        <input type="time" id="jamA" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400 transition">
+      </div>
+
+      <div class="pt-2">
+        <label for="namaB" class="block text-white/80 text-sm font-medium mb-1">Nama Orang 2</label>
         <input type="text" id="namaB" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400 transition" placeholder="Contoh: Jean">
       </div>
       <div>
-        <label for="tglB" class="block text-white/80 text-sm font-medium mb-2">Tanggal Lahir Orang 2</label>
+        <label for="tglB" class="block text-white/80 text-sm font-medium mb-1">Tanggal Lahir Orang 2</label>
         <input type="date" id="tglB" required class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400 transition">
+      </div>
+      <div>
+        <label for="jamB" class="block text-white/80 text-sm font-medium mb-1">Jam Lahir Orang 2 <span class="text-purple-300 text-xs font-normal">(Opsional)</span></label>
+        <input type="time" id="jamB" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400 transition">
       </div>
 
       <button type="submit" id="hitungBtn"
-        class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold py-4 rounded-2xl transition-all active:scale-[0.98]">
+        class="w-full mt-2 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold py-4 rounded-2xl transition-all active:scale-[0.98]">
         HITUNG SKOR
       </button>
     </form>
 
-    <div id="hasil" class="mt-8 hidden">
-      <div class="flex justify-between items-end mb-4">
-        <div class="text-white/80 text-sm">Skor Kamu</div>
-        <div id="skorText" class="text-5xl font-bold text-white tabular-nums">0</div>
+    <div id="error" role="alert" class="mt-4 text-red-300 text-sm min-h-[24px]"></div>
+  </div>
+
+  <div id="hasil" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-purple-900 to-indigo-900">
+    <div class="h-[100dvh] w-full max-w-md mx-auto flex flex-col px-4 py-4">
+      <p id="kalimatHasil" class="text-center text-white text-lg font-semibold leading-snug"></p>
+
+      <div class="flex items-end justify-center gap-1 mt-2">
+        <div id="skorText" class="text-6xl font-bold text-white tabular-nums leading-none">0</div>
+        <div class="text-2xl font-bold text-white/70 mb-1">%</div>
       </div>
 
-      <div class="h-3 bg-white/20 rounded-full overflow-hidden">
+      <div class="h-3 mt-3 bg-white/20 rounded-full overflow-hidden">
         <div id="meterBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Skor kecocokan" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full" style="width: 0%"></div>
       </div>
-      <div class="text-center text-xs text-white/60 mt-1">Kecocokanmu dengan pasangan</div>
 
-      <div id="detail" class="mt-8 space-y-6 text-sm"></div>
+      <div id="detail" class="flex-1 min-h-0 mt-4 text-xs"></div>
 
-      <div class="flex gap-3 mt-8">
+      <div class="flex gap-3 pt-3">
         <button id="shareBtn" type="button"
-          class="flex-1 bg-white/10 hover:bg-white/20 text-white py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2">
-          <span>Bagikan ke IG</span>
+          class="flex-1 bg-white/10 hover:bg-white/20 text-white text-sm py-3 rounded-2xl transition-all">
+          Bagikan ke IG
         </button>
         <button id="ctaBtn" type="button"
-          class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white py-3.5 rounded-2xl transition-all">
+          class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm py-3 rounded-2xl transition-all">
           Follow IG
         </button>
       </div>
+      <button id="ubahBtn" type="button" class="mt-2 text-purple-200 text-xs py-2 hover:text-white">
+        Ganti data
+      </button>
     </div>
-
-    <div id="error" role="alert" class="mt-6 text-red-300 text-sm min-h-[24px]"></div>
   </div>
 
   <script src="zodiac.v2.js"></script>
@@ -72,12 +86,14 @@
   <script>
     var form = document.getElementById('loveForm');
     var hasilDiv = document.getElementById('hasil');
+    var kalimatHasil = document.getElementById('kalimatHasil');
     var skorText = document.getElementById('skorText');
     var meterBar = document.getElementById('meterBar');
     var detailDiv = document.getElementById('detail');
     var errorDiv = document.getElementById('error');
     var shareBtn = document.getElementById('shareBtn');
     var ctaBtn = document.getElementById('ctaBtn');
+    var ubahBtn = document.getElementById('ubahBtn');
     var hasilTerakhir = null;
     var animasiId = 0;
 
@@ -88,20 +104,69 @@
       return node;
     }
 
-    function kartuDetail(label, nilai) {
+    function kapital(teks) {
+      if (!teks) return '';
+      return teks.charAt(0).toUpperCase() + teks.slice(1);
+    }
+
+    function kartuStat(label, nilai) {
       var kotak = el('div');
-      kotak.appendChild(el('div', 'text-purple-300 text-xs', label));
-      kotak.appendChild(el('div', 'font-medium text-white', nilai));
+      kotak.appendChild(el('div', 'text-purple-300', label));
+      kotak.appendChild(el('div', 'font-semibold text-white', nilai));
       return kotak;
+    }
+
+    function kartuOrang(nama, r, sisi) {
+      var kartu = el('div', 'bg-white/10 border border-white/15 rounded-2xl p-3 space-y-1');
+      kartu.appendChild(el('div', 'text-white font-semibold text-sm truncate', nama));
+      var zodiak = sisi === 'A' ? r.zodiakA : r.zodiakB;
+      var elemen = sisi === 'A' ? r.elemenA : r.elemenB;
+      var shio = sisi === 'A' ? r.shioA : r.shioB;
+      var hari = sisi === 'A' ? r.hariLahirA : r.hariLahirB;
+      var lp = sisi === 'A' ? r.lifePathA : r.lifePathB;
+      var unsur = sisi === 'A' ? r.unsurA : r.unsurB;
+      kartu.appendChild(kartuStat('Zodiak', zodiak.nama));
+      kartu.appendChild(kartuStat('Elemen', kapital(elemen)));
+      if (unsur !== undefined && unsur !== null) kartu.appendChild(kartuStat('Unsur', unsur));
+      kartu.appendChild(kartuStat('Shio', shio));
+      kartu.appendChild(kartuStat('Hari Lahir', hari));
+      kartu.appendChild(kartuStat('Life Path', String(lp)));
+      return kartu;
+    }
+
+    function tambahSkor(grid, label, nilai) {
+      if (nilai === undefined || nilai === null) return;
+      var kotak = el('div', 'bg-white/10 border border-white/15 rounded-xl px-3 py-2 flex justify-between items-center');
+      kotak.appendChild(el('span', 'text-purple-200', label));
+      kotak.appendChild(el('span', 'text-white font-semibold', nilai + '%'));
+      grid.appendChild(kotak);
+    }
+
+    function tambahFakta(grid, label, nilai) {
+      if (nilai === undefined || nilai === null) return;
+      var kotak = el('div', 'bg-white/10 border border-white/15 rounded-xl px-3 py-2 flex justify-between items-center');
+      kotak.appendChild(el('span', 'text-purple-200', label));
+      kotak.appendChild(el('span', 'text-white font-semibold', String(nilai)));
+      grid.appendChild(kotak);
     }
 
     function tampilkanDetail(r) {
       detailDiv.innerHTML = '';
-      var grid = el('div', 'grid grid-cols-2 gap-4');
-      grid.appendChild(kartuDetail('Zodiak Orang 1', r.zodiakA.nama + ' (' + r.zodiakA.elemen + ')'));
-      grid.appendChild(kartuDetail('Zodiak Orang 2', r.zodiakB.nama + ' (' + r.zodiakB.elemen + ')'));
-      grid.appendChild(kartuDetail('Persen Hash', r.persenHash + '%'));
-      grid.appendChild(kartuDetail('Persen Zodiak/Numerologi', r.persenZodiak + '%'));
+
+      var dua = el('div', 'grid grid-cols-2 gap-3');
+      dua.appendChild(kartuOrang(r.namaA, r, 'A'));
+      dua.appendChild(kartuOrang(r.namaB, r, 'B'));
+      detailDiv.appendChild(dua);
+
+      var grid = el('div', 'grid grid-cols-2 gap-2 mt-3');
+      tambahSkor(grid, 'Kecocokan Shio', r.kecocokanShio);
+      tambahSkor(grid, 'Kecocokan Elemen', r.kecocokanElemen);
+      tambahSkor(grid, 'Kecocokan Numerologi', r.kecocokanNumerologi);
+      tambahSkor(grid, 'Persen Hash', r.persenHash);
+      tambahSkor(grid, 'Persen Zodiak', r.persenZodiak);
+      tambahSkor(grid, 'Kecocokan Unsur', r.kecocokanUnsur);
+      tambahSkor(grid, 'Kecocokan Hari', r.kecocokanHari);
+      tambahFakta(grid, 'Selisih Umur', r.selisihUmur);
       detailDiv.appendChild(grid);
     }
 
@@ -112,8 +177,7 @@
       function langkah(waktu) {
         if (id !== animasiId) return;
         var progres = Math.min((waktu - mulai) / durasi, 1);
-        var nilai = Math.round(target * progres);
-        skorText.textContent = nilai;
+        skorText.textContent = Math.round(target * progres);
         if (progres < 1) requestAnimationFrame(langkah);
         else skorText.textContent = target;
       }
@@ -143,15 +207,18 @@
         var tglA = document.getElementById('tglA').value;
         var namaB = document.getElementById('namaB').value.trim();
         var tglB = document.getElementById('tglB').value;
+        var jamA = document.getElementById('jamA').value;
+        var jamB = document.getElementById('jamB').value;
 
         if (!namaA || !tglA || !namaB || !tglB) {
           throw new Error('Semua field harus diisi.');
         }
 
-        var r = window.hitungSkor(namaA, tglA, namaB, tglB);
+        var r = window.hitungSkor(namaA, tglA, namaB, tglB, { jamA: jamA, jamB: jamB });
         hasilTerakhir = r;
 
-        skorText.textContent = r.skor;
+        kalimatHasil.textContent = 'Kecocokan ' + r.namaA + ' dan ' + r.namaB + ' adalah ' + r.skor + '%';
+
         var persen = r.skor;
         meterBar.style.width = persen + '%';
         meterBar.setAttribute('aria-valuenow', String(persen));
@@ -167,10 +234,8 @@
     });
 
     shareBtn.addEventListener('click', function () {
-      var namaA = document.getElementById('namaA').value.trim();
-      var namaB = document.getElementById('namaB').value.trim();
       var teks = hasilTerakhir
-        ? 'Skor kecocokan Love Meter: ' + hasilTerakhir.skor + '% untuk ' + namaA + ' dan ' + namaB + '. Cek punyamu di ' + location.href
+        ? 'Kecocokan ' + hasilTerakhir.namaA + ' dan ' + hasilTerakhir.namaB + ' adalah ' + hasilTerakhir.skor + '%. Cek punyamu di ' + location.href
         : 'Cek kecocokanmu dengan pasangan di Love Meter: ' + location.href;
 
       if (navigator.share) {
@@ -189,6 +254,11 @@
     ctaBtn.addEventListener('click', function () {
       window.open('https://www.instagram.com/', '_blank', 'noopener');
     });
+
+    ubahBtn.addEventListener('click', function () {
+      hasilDiv.classList.add('hidden');
+    });
   </script>
 </body>
 </html>
+
